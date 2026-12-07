@@ -1,14 +1,14 @@
 ---
 title: Sparse Tomography & Physics Gate
 emoji: 🔬
-colorFrom: teal
+colorFrom: green
 colorTo: red
 sdk: gradio
 sdk_version: 5.29.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: Sparse-angle 2D tomography exposing defect erasure caught by measurement consistency
+short_description: Sparse 2D tomography with a physics measurement gate
 ---
 
 # sparse-tomography-lab
