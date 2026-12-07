@@ -1,0 +1,39 @@
+{
+  "grid": "32x32",
+  "angles": 12,
+  "measurements": 384,
+  "unknowns": 1024,
+  "compression_ratio": 0.375,
+  "noise_floor_rel": 0.0174,
+  "physics_gate_threshold": 0.0261,
+  "methods": [
+    {
+      "name": "FBP (classical)",
+      "psnr_db": 21.33,
+      "defect_recovery": 1.151,
+      "measurement_residual_rel": 0.117,
+      "physics_gate_passed": false
+    },
+    {
+      "name": "Learned prior (no gate)",
+      "psnr_db": 24.14,
+      "defect_recovery": 0.712,
+      "measurement_residual_rel": 0.0462,
+      "physics_gate_passed": false
+    },
+    {
+      "name": "TV inversion",
+      "psnr_db": 29.21,
+      "defect_recovery": 0.939,
+      "measurement_residual_rel": 0.019,
+      "physics_gate_passed": true
+    },
+    {
+      "name": "Learned + physics gate",
+      "psnr_db": 29.2,
+      "defect_recovery": 0.939,
+      "measurement_residual_rel": 0.019,
+      "physics_gate_passed": true
+    }
+  ]
+}
