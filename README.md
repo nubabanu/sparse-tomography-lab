@@ -9,7 +9,7 @@ sdk: gradio
 sdk_version: 5.29.0
 app_file: app.py
 pinned: false
-license: mit
+license: apache-2.0
 short_description: Sparse 2D tomography with a physics measurement gate
 ---
 
