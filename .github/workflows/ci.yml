@@ -15,5 +15,11 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: python -m pip install --upgrade pip && pip install numpy scipy matplotlib pytest pillow
+      - name: Fail on dead code and duplicated blocks
+        run: |
+          pip install vulture ruff pylint==3.3.7
+          vulture
+          ruff check
+          pylint --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 sparse_tomography.py
       - name: Run benchmark and test suite
         run: python sparse_tomography.py && pytest -q

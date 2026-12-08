@@ -25,6 +25,9 @@ from scipy.optimize import minimize
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# One intensity ceiling for FBP clipping, the learned reconstructor, and TV bounds.
+INTENSITY_CEILING = 1.5
+
 
 def build_radon_matrix(n: int = 32, n_angles: int = 12, samples_per_ray: int = 48) -> np.ndarray:
     """Build exact 2D parallel-beam Radon line-integral matrix A of shape (n_angles * n, n * n)."""
@@ -117,14 +120,14 @@ def filtered_backprojection(A: np.ndarray, y: np.ndarray, n: int, n_angles: int)
     pred = A @ rec
     denom = float(pred @ pred)
     scale = float(pred @ y) / denom if denom > 1e-12 else 1.0
-    return np.clip(rec * scale, 0.0, 1.2).reshape(n, n)
+    return np.clip(rec * scale, 0.0, INTENSITY_CEILING).reshape(n, n)
 
 
 def huber_tv_reconstruct(
     A: np.ndarray,
     y: np.ndarray,
     n: int,
-    lam: float = 0.012,
+    lam: float = 0.004,
     eps: float = 1e-3,
     x0: np.ndarray | None = None,
     maxiter: int = 160,
@@ -157,7 +160,7 @@ def huber_tv_reconstruct(
         return data_loss + tv_loss, grad + lam * div.ravel()
 
     init = np.zeros(n * n, dtype=np.float64) if x0 is None else x0.ravel().copy()
-    bounds = [(0.0, 1.5)] * (n * n)
+    bounds = [(0.0, INTENSITY_CEILING)] * (n * n)
     res = minimize(
         loss_and_grad,
         init,
@@ -187,7 +190,7 @@ def fit_in_distribution_learned_reconstructor(
     Yc = Y_train - y_mean
 
     # Low-rank learned prior (top 16 modes of smooth training distribution)
-    u, s, vt = np.linalg.svd(Xc, full_matrices=False)
+    _u, _s, vt = np.linalg.svd(Xc, full_matrices=False)
     k = 16
     basis = vt[:k]  # (k, n*n)
     Z_train = Xc @ basis.T  # (n_train, k)
@@ -207,7 +210,7 @@ def learned_reconstruct(
 ) -> np.ndarray:
     """Apply the in-distribution learned reconstructor."""
     x_hat = x_mean + (y - y_mean) @ W_full
-    return np.clip(x_hat, 0.0, 1.5).reshape(n, n)
+    return np.clip(x_hat, 0.0, INTENSITY_CEILING).reshape(n, n)
 
 
 @dataclass

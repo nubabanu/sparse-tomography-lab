@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 120
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["ARG", "BLE"]
+
+[tool.vulture]
+min_confidence = 60
+paths = ["sparse_tomography.py"]
+exclude = [".venv"]
