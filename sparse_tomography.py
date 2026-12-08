@@ -219,6 +219,14 @@ class MethodMetrics:
     physics_gate_passed: bool
 
 
+def _panel_title(name: str, metric: MethodMetrics) -> str:
+    word = "PASS" if metric.physics_gate_passed else "FAIL"
+    return (
+        f"{name}\nPSNR {metric.psnr_db} dB\n"
+        f"res {metric.measurement_residual_rel:.3f} ({word})"
+    )
+
+
 def evaluate_method(
     name: str,
     x_hat: np.ndarray,
@@ -297,9 +305,9 @@ def run_benchmark(out_dir: Path) -> list[MethodMetrics]:
     panels = [
         ("Ground truth\n(with micro-defect)", x_true),
         (f"FBP\nPSNR {metrics[0].psnr_db} dB\nres {metrics[0].measurement_residual_rel:.3f}", rec_fbp),
-        (f"Learned prior\nPSNR {metrics[1].psnr_db} dB\nres {metrics[1].measurement_residual_rel:.3f} (FAIL)", rec_learned),
-        (f"TV inversion\nPSNR {metrics[2].psnr_db} dB\nres {metrics[2].measurement_residual_rel:.3f} (PASS)", rec_tv),
-        (f"Learned + gate\nPSNR {metrics[3].psnr_db} dB\nres {metrics[3].measurement_residual_rel:.3f} (PASS)", rec_gated),
+        (_panel_title("Learned prior", metrics[1]), rec_learned),
+        (_panel_title("TV inversion", metrics[2]), rec_tv),
+        (_panel_title("Learned + gate", metrics[3]), rec_gated),
     ]
     for ax, (title, img) in zip(axes, panels):
         ax.imshow(img, cmap="inferno", vmin=0.0, vmax=1.05)
